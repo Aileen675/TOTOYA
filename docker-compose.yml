@@ -1,0 +1,65 @@
+# ============================================================
+# Personnel Evaluation System — docker compose (3 services)
+# รันทั้งระบบ:  docker compose up --build
+#   - db:       MySQL 8 (สร้างตาราง+seed อัตโนมัติจาก initdb)
+#   - backend:  Express API (พอร์ตภายใน 3000)
+#   - frontend: React build เสิร์ฟด้วย nginx + proxy /api → backend
+# เปิดใช้งานที่ http://localhost:8080
+# ============================================================
+services:
+  db:
+    image: mysql:8
+    container_name: eval_db
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234"
+      MYSQL_DATABASE: personnel_eval
+      TZ: Asia/Bangkok
+    volumes:
+      - db_data:/var/lib/mysql
+      # mount schema + seed → initdb (รันครั้งแรกที่ volume ว่าง)
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p1234"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    ports:
+      - "3306:3306"   # เปิดไว้เผื่อต่อ DB จากภายนอก (ลบได้)
+
+  backend:
+    build: ./backend
+    container_name: eval_backend
+    environment:
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: "1234"
+      DB_NAME: personnel_eval
+      JWT_SECRET: personnel_eval_jwt_secret_key_2568
+      JWT_EXPIRES_IN: 24h
+      COOKIE_MAX_AGE: "86400000"
+      CORS_ORIGIN: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/app/uploads
+    expose:
+      - "3000"
+    ports:
+      - "3000:3000"   # เปิดไว้เผื่อยิง API ตรง (ลบได้)
+
+  frontend:
+    build: ./frontend
+    container_name: eval_frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  db_data:
+  uploads_data:

@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# build output
+frontend/dist/
+
+# env (ห้าม commit ความลับ เช่น JWT_SECRET, DB_PASSWORD)
+.env
+**/.env
+
+# uploads (เก็บเฉพาะโฟลเดอร์ ไม่เก็บไฟล์ที่ผู้ใช้อัปโหลด)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# logs / OS / editor
+*.log
+.DS_Store
+.vscode/
