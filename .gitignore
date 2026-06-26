@@ -6,8 +6,8 @@ node_modules/
 frontend/dist/
 
 # env (ห้าม commit ความลับ เช่น JWT_SECRET, DB_PASSWORD)
-.env
-**/.env
+#.env
+#**/.env
 
 # uploads (เก็บเฉพาะโฟลเดอร์ ไม่เก็บไฟล์ที่ผู้ใช้อัปโหลด)
 backend/uploads/*
